@@ -1,0 +1,24 @@
+{
+  "name": "Español FSRS — Illustrated Spanish Flashcards",
+  "short_name": "Español FSRS",
+  "description": "Top 25 conversational Spanish cloze flashcards with custom illustrations, Spanish audio, and FSRS-4.5 spaced repetition.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F7F4",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
