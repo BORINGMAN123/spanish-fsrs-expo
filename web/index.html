@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Español — Illustrated Flashcards</title>
+  <meta name="theme-color" content="#C2410C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Español" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #F8F7F4;
+      --card: #FFFFFF;
+      --secondary: #F1EFE9;
+      --border: #E2DFD7;
+      --fg: #1C1917;
+      --muted: #57534E;
+      --primary: #C2410C;
+      --primary-fg: #FFFFFF;
+      --link: #0369A1;
+      --success: #15803D;
+      --warning: #B45309;
+      --error: #B91C1C;
+    }
+    html.dark {
+      --bg: #141210;
+      --card: #1E1B18;
+      --secondary: #292521;
+      --border: #3A342E;
+      --fg: #F5F5F4;
+      --muted: #A8A29E;
+      --primary: #EA580C;
+      --primary-fg: #FFFFFF;
+      --link: #38BDF8;
+      --success: #4ADE80;
+      --warning: #FBBF24;
+      --error: #F87171;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+    .topbar-inner {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--primary); color: var(--primary-fg);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .chip {
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); font-size: 12px; font-weight: 600;
+    }
+    .chip.on { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .chip:disabled { opacity: 0.4; cursor: default; }
+
+    /* Main Container */
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Queue Strip */
+    .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px 6px; text-align: center;
+    }
+    .tile-lbl { font-size: 11px; color: var(--muted); }
+    .tile-num { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+
+    /* Study Card */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+    }
+    .hero { position: relative; aspect-ratio: 16 / 9; width: 100%; background: var(--secondary); overflow: hidden; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.25s, transform 0.25s; cursor: zoom-in; }
+    .hero img.blurred { filter: blur(18px) brightness(0.85); transform: scale(1.06); }
+    .hero-bar {
+      position: absolute; inset: 0 0 auto 0; padding: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent);
+    }
+    .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.65); color: #fff; }
+    .hero-btn {
+      padding: 6px 10px; border-radius: 9px; border: none; font-size: 12px; font-weight: 600;
+      background: rgba(0,0,0,0.65); color: #fff;
+    }
+    .hero-btn:active { transform: scale(0.96); }
+
+    .body { padding: 18px; }
+    .sentence { text-align: center; font-size: clamp(21px, 5vw, 27px); font-weight: 700; line-height: 1.35; margin: 0 0 12px; }
+    .blank {
+      display: inline-block; min-width: 56px; padding: 1px 10px; margin: 0 3px;
+      border-radius: 8px; border-bottom: 2px solid var(--primary);
+      background: var(--secondary); color: var(--primary); font-family: ui-monospace, monospace; font-size: 0.85em;
+    }
+    .word-hi {
+      display: inline-block; padding: 1px 9px; margin: 0 2px; border-radius: 8px;
+      background: var(--primary); color: var(--primary-fg);
+    }
+
+    .center-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--secondary); font-size: 13px; font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: transparent;
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border-radius: 12px;
+    }
+    .btn-primary:active, .btn:active { opacity: 0.88; transform: scale(0.98); }
+
+    .hint-text { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .type-row { display: flex; gap: 8px; margin-top: 12px; }
+    .input {
+      flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 16px; outline: none; min-width: 0;
+    }
+    .input:focus { border-color: var(--primary); }
+    .accents { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .acc-key {
+      min-width: 36px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--secondary); font-size: 14px; font-weight: 600;
+    }
+    .skip-link {
+      display: block; margin: 10px auto 0; border: none; background: transparent;
+      font-size: 12px; color: var(--muted); text-decoration: underline;
+    }
+
+    .answer-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .feedback {
+      padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--secondary); font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+    .grammar {
+      background: var(--secondary); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 14px; margin-bottom: 14px;
+    }
+    .grammar-trans { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .grammar-sub { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .grammar-note { font-size: 13px; color: var(--muted); }
+
+    .rate-lbl { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .rate-btn {
+      padding: 11px 4px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); text-align: center;
+    }
+    .rate-btn.suggested { border: 2px solid var(--primary); }
+    .rate-name { font-size: 13px; font-weight: 700; }
+    .rate-int { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+    /* Deck Gallery */
+    .search-bar { width: 100%; margin-bottom: 10px; }
+    .filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .filter-pill {
+      white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); font-size: 12px; font-weight: 600; text-transform: capitalize;
+    }
+    .filter-pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .deck-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .deck-item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .deck-item img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; cursor: zoom-in; }
+    .deck-body { padding: 13px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+
+    /* Progress View */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 6px; font-size: 15px; }
+    .dist-bar { height: 12px; border-radius: 999px; overflow: hidden; display: flex; background: var(--secondary); margin: 10px 0 8px; }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .metric-box { background: var(--secondary); border-radius: 12px; padding: 11px; }
+    .metric-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    textarea.json { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); padding: 10px; font-family: ui-monospace, monospace; font-size: 11px; margin-top: 8px; }
+
+    /* Bottom Tab Bar */
+    .tabbar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      display: flex; justify-content: space-around; align-items: center;
+    }
+    .tabbar-btn {
+      flex: 1; max-width: 160px; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; color: var(--muted); position: relative;
+      padding: 4px 0;
+    }
+    .tabbar-btn.active { color: var(--primary); }
+    .tab-badge {
+      position: absolute; top: 0; right: calc(50% - 26px);
+      background: var(--primary); color: var(--primary-fg);
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.88);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px;
+    }
+    .lightbox img { max-width: 100%; max-height: 75vh; border-radius: 14px; }
+    .lightbox p { color: #fff; text-align: center; font-size: 14px; font-weight: 600; margin: 0; max-width: 600px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">ES</div>
+        <div>
+          <h1>Español</h1>
+          <p>25 Illustrated Flashcards</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="mode-btn" class="chip">Type</button>
+        <button id="auto-btn" class="chip" title="Auto-play Spanish audio on reveal">Audio</button>
+        <button id="undo-btn" class="chip" disabled>Undo</button>
+        <button id="theme-btn" class="chip" title="Toggle Dark Mode">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- STUDY VIEW -->
+    <section id="view-study">
+      <div class="strip">
+        <div class="tile"><div class="tile-lbl">Due</div><div id="s-due" class="tile-num">25</div></div>
+        <div class="tile"><div class="tile-lbl">New</div><div id="s-new" class="tile-num" style="color:var(--link)">25</div></div>
+        <div class="tile"><div class="tile-lbl">Learn</div><div id="s-learn" class="tile-num" style="color:var(--warning)">0</div></div>
+        <div class="tile"><div class="tile-lbl">Review</div><div id="s-rev" class="tile-num" style="color:var(--success)">0</div></div>
+        <div class="tile"><div class="tile-lbl">Done</div><div id="s-done" class="tile-num" style="color:var(--muted)">0</div></div>
+      </div>
+
+      <div id="cram-bar" class="panel hidden" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--secondary)">
+        <span id="cram-txt" style="font-size:12px;font-weight:600"></span>
+        <button id="cram-exit" class="chip">Exit Practice</button>
+      </div>
+
+      <div id="study-card" class="card">
+        <div class="hero">
+          <img id="c-img" alt="Spanish flashcard scene" />
+          <div class="hero-bar">
+            <div class="row">
+              <span id="c-rank" class="pill">#1</span>
+              <span id="c-pos" class="pill">preposition</span>
+              <span id="c-state" class="pill">New</span>
+            </div>
+            <div class="row">
+              <button id="blur-btn" class="hero-btn">Blur</button>
+              <button id="speak-btn" class="hero-btn">🔊 Listen</button>
+              <button id="slow-btn" class="hero-btn">0.7x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="body">
+          <div id="c-sentence" class="sentence"></div>
+
+          <div id="pre-reveal">
+            <div class="center-row">
+              <button id="hint-btn" class="btn">Hint</button>
+              <button id="trans-btn" class="btn">English</button>
+            </div>
+            <div id="hint-out" class="hint-text hidden"></div>
+            <div id="trans-out" class="hint-text hidden" style="font-style:italic"></div>
+
+            <div id="type-wrap">
+              <form id="check-form" class="type-row">
+                <input id="answer-in" class="input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type missing Spanish word..." />
+                <button type="submit" class="btn-primary">Check</button>
+              </form>
+              <div class="accents">
+                <button type="button" data-ch="á" class="acc-key">á</button>
+                <button type="button" data-ch="é" class="acc-key">é</button>
+                <button type="button" data-ch="í" class="acc-key">í</button>
+                <button type="button" data-ch="ó" class="acc-key">ó</button>
+                <button type="button" data-ch="ú" class="acc-key">ú</button>
+                <button type="button" data-ch="ñ" class="acc-key">ñ</button>
+                <button type="button" data-ch="ü" class="acc-key">ü</button>
+              </div>
+              <button id="skip-type-btn" type="button" class="skip-link">Show answer without typing</button>
+            </div>
+
+            <div id="flip-wrap" class="hidden" style="margin-top:12px">
+              <button id="flip-btn" type="button" class="btn-primary" style="width:100%">Show Answer</button>
+            </div>
+          </div>
+
+          <div id="post-reveal" class="answer-box hidden">
+            <div id="fb-box" class="feedback hidden"></div>
+            <div class="grammar">
+              <div id="a-trans" class="grammar-trans"></div>
+              <div class="grammar-sub">Word: <strong id="a-word" style="color:var(--fg)"></strong> · Lemma: <strong id="a-lemma" style="color:var(--fg)"></strong></div>
+              <div id="a-note" class="grammar-note"></div>
+            </div>
+            <div class="rate-lbl">How well did you know this word?</div>
+            <div class="ratings">
+              <button data-r="1" class="rate-btn"><div class="rate-name" style="color:var(--error)">Again</div><div id="i-1" class="rate-int">1m</div></button>
+              <button data-r="2" class="rate-btn"><div class="rate-name" style="color:var(--warning)">Hard</div><div id="i-2" class="rate-int">5m</div></button>
+              <button data-r="3" class="rate-btn"><div class="rate-name" style="color:var(--success)">Good</div><div id="i-3" class="rate-int">10m</div></button>
+              <button data-r="4" class="rate-btn"><div class="rate-name" style="color:var(--link)">Easy</div><div id="i-4" class="rate-int">15d</div></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="caught-up" class="panel hidden" style="text-align:center;padding:32px 18px">
+        <div style="font-size:36px;margin-bottom:8px">🎉</div>
+        <h2 style="font-size:20px">All caught up!</h2>
+        <p id="next-due" style="font-size:13px;color:var(--muted);margin:0 0 18px"></p>
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:300px;margin:0 auto">
+          <button id="ahead-btn" class="btn-primary">Study Next Upcoming Card</button>
+          <button id="cram-btn" class="btn">Practice All 25 Cards</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DECK VIEW -->
+    <section id="view-deck" class="hidden">
+      <input id="deck-q" class="input search-bar" type="search" placeholder="Search Spanish word, sentence, or English..." />
+      <div id="pos-bar" class="filter-scroll"></div>
+      <div id="deck-cnt" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
+      <div id="deck-list" class="deck-list"></div>
+    </section>
+
+    <!-- PROGRESS VIEW -->
+    <section id="view-stats" class="hidden">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>Recall Target</h2>
+          <strong id="ret-lbl" style="color:var(--primary)">90%</strong>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">Higher target reviews cards more often for stronger memory.</p>
+        <div class="ratings" id="ret-presets"></div>
+        <div class="dist-bar" id="dist-bar"></div>
+        <div id="dist-leg" class="row" style="font-size:12px;color:var(--muted)"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Your Progress</h2>
+        <div class="metric-grid">
+          <div class="metric-box"><div class="tile-lbl">Total Reviews</div><div id="m-rev" class="metric-val">0</div></div>
+          <div class="metric-box"><div class="tile-lbl">Pass Rate</div><div id="m-pass" class="metric-val">—</div></div>
+          <div class="metric-box"><div class="tile-lbl">Avg Stability</div><div id="m-stab" class="metric-val">0.0d</div></div>
+          <div class="metric-box"><div class="tile-lbl">Avg Difficulty</div><div id="m-diff" class="metric-val">—</div></div>
+        </div>
+        <div id="m-break" class="ratings"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Backup &amp; Reset</h2>
+        <div class="row" style="margin-top:8px">
+          <button id="copy-btn" class="btn">Copy Backup JSON</button>
+          <button id="dl-btn" class="btn">Download JSON</button>
+          <button id="imp-btn" class="btn">Import JSON</button>
+          <button id="reset-btn" class="btn" style="color:var(--error)">Reset Progress</button>
+        </div>
+        <div id="j-msg" class="hidden" style="font-size:12px;font-weight:600;margin-top:8px"></div>
+        <textarea id="j-box" class="json" rows="6"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="study" class="tabbar-btn active">
+      <span id="nav-badge" class="tab-badge">25</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg>
+      Study
+    </button>
+    <button data-tab="deck" class="tabbar-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      Deck (25)
+    </button>
+    <button data-tab="stats" class="tabbar-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Progress
+    </button>
+  </nav>
+
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lb-img" alt="Card illustration" />
+    <p id="lb-cap"></p>
+    <button id="lb-close" class="hero-btn" style="padding:8px 18px">Close</button>
+  </div>
+
+  <script src="./fsrs.js"></script>
+  <script>
+    const DEFAULT_CARDS = [
+      {"id":"es_0001","rank":1,"target_word":"de","lemma":"de","cloze_sentence":"Soy ___ México, pero vivo aquí.","full_sentence":"Soy de México, pero vivo aquí.","translation":"I am from Mexico, but I live here.","hint":"from / of","pos":"preposition","grammar_note":"Indicates origin or possession.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0002","rank":2,"target_word":"la","lemma":"el","cloze_sentence":"¿Dónde está ___ llave del coche?","full_sentence":"¿Dónde está la llave del coche?","translation":"Where is the car key?","hint":"the (feminine singular)","pos":"determiner","grammar_note":"Feminine singular definite article.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0003","rank":3,"target_word":"que","lemma":"que","cloze_sentence":"Creo ___ va a llover hoy.","full_sentence":"Creo que va a llover hoy.","translation":"I think that it is going to rain today.","hint":"that","pos":"conjunction","grammar_note":"Introduces subordinate clauses; unlike English, rarely omitted.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0004","rank":4,"target_word":"el","lemma":"el","cloze_sentence":"Pon ___ libro encima de la mesa.","full_sentence":"Pon el libro encima de la mesa.","translation":"Put the book on top of the table.","hint":"the (masculine singular)","pos":"determiner","grammar_note":"Masculine singular definite article.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0005","rank":5,"target_word":"en","lemma":"en","cloze_sentence":"Estamos ___ la casa de mis padres.","full_sentence":"Estamos en la casa de mis padres.","translation":"We are in/at my parents' house.","hint":"in / on / at","pos":"preposition","grammar_note":"Covers English 'in', 'on', and 'at' for location.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0006","rank":6,"target_word":"y","lemma":"y","cloze_sentence":"Quiero café ___ un poco de pan.","full_sentence":"Quiero café y un poco de pan.","translation":"I want coffee and a little bread.","hint":"and","pos":"conjunction","grammar_note":"Changes to 'e' before words starting with 'i-' or 'hi-'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0007","rank":7,"target_word":"a","lemma":"a","cloze_sentence":"Vamos ___ comer en ese restaurante.","full_sentence":"Vamos a comer en ese restaurante.","translation":"We are going to eat at that restaurant.","hint":"to","pos":"preposition","grammar_note":"Used with 'ir + a + infinitive' for near future.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0008","rank":8,"target_word":"los","lemma":"el","cloze_sentence":"Todos ___ días camino por el parque.","full_sentence":"Todos los días camino por el parque.","translation":"Every day I walk through the park.","hint":"the (masculine plural)","pos":"determiner","grammar_note":"Masculine plural definite article.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0009","rank":9,"target_word":"se","lemma":"se","cloze_sentence":"Ella ___ levanta muy temprano.","full_sentence":"Ella se levanta muy temprano.","translation":"She gets up very early.","hint":"herself (reflexive)","pos":"pronoun","grammar_note":"3rd-person reflexive pronoun.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0010","rank":10,"target_word":"no","lemma":"no","cloze_sentence":"Lo siento, ___ tengo tiempo ahora.","full_sentence":"Lo siento, no tengo tiempo ahora.","translation":"I'm sorry, I don't have time right now.","hint":"no / not","pos":"adverb","grammar_note":"Placed directly before the conjugated verb.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0011","rank":11,"target_word":"un","lemma":"uno","cloze_sentence":"Necesito ___ favor muy grande.","full_sentence":"Necesito un favor muy grande.","translation":"I need a very big favor.","hint":"a / an (masculine)","pos":"determiner","grammar_note":"Apocopated form of 'uno' before masculine singular nouns.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0012","rank":12,"target_word":"por","lemma":"por","cloze_sentence":"Gracias ___ ayudarme con esto.","full_sentence":"Gracias por ayudarme con esto.","translation":"Thank you for helping me with this.","hint":"for / because of","pos":"preposition","grammar_note":"Expresses cause, exchange, or means.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0013","rank":13,"target_word":"con","lemma":"con","cloze_sentence":"¿Quieres venir ___ nosotros al cine?","full_sentence":"¿Quieres venir con nosotros al cine?","translation":"Do you want to come with us to the movies?","hint":"with","pos":"preposition","grammar_note":"Combines as 'conmigo' (with me) and 'contigo' (with you).","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0014","rank":14,"target_word":"para","lemma":"para","cloze_sentence":"Este regalo es ___ mi esposa.","full_sentence":"Este regalo es para mi esposa.","translation":"This gift is for my wife.","hint":"for (recipient/purpose)","pos":"preposition","grammar_note":"Indicates recipient, goal, or destination.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0015","rank":15,"target_word":"como","lemma":"como","cloze_sentence":"Hazlo ___ te expliqué ayer.","full_sentence":"Hazlo como te expliqué ayer.","translation":"Do it like/as I explained to you yesterday.","hint":"like / as","pos":"conjunction","grammar_note":"Without accent: 'like/as'. With accent ('cómo'): 'how'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0016","rank":16,"target_word":"estar","lemma":"estar","cloze_sentence":"No quiero ___ tarde en la oficina.","full_sentence":"No quiero estar tarde en la oficina.","translation":"I don't want to be late at the office.","hint":"to be (state/location)","pos":"verb","grammar_note":"Used for temporary states, emotions, and physical location.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0017","rank":17,"target_word":"tener","lemma":"tener","cloze_sentence":"Vamos a ___ que salir pronto.","full_sentence":"Vamos a tener que salir pronto.","translation":"We are going to have to leave soon.","hint":"to have","pos":"verb","grammar_note":"'Tener que + infinitive' means 'to have to'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0018","rank":18,"target_word":"pero","lemma":"pero","cloze_sentence":"Es caro, ___ vale la pena.","full_sentence":"Es caro, pero vale la pena.","translation":"It's expensive, but it's worth it.","hint":"but","pos":"conjunction","grammar_note":"Standard 'but'; use 'sino' after a negative to mean 'rather'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0019","rank":19,"target_word":"más","lemma":"más","cloze_sentence":"¿Puedes hablar un poco ___ despacio?","full_sentence":"¿Puedes hablar un poco más despacio?","translation":"Can you speak a little more slowly?","hint":"more","pos":"adverb","grammar_note":"With accent: 'more'. Without accent ('mas'): literary 'but'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0020","rank":20,"target_word":"hacer","lemma":"hacer","cloze_sentence":"¿Qué vas a ___ este fin de semana?","full_sentence":"¿Qué vas a hacer este fin de semana?","translation":"What are you going to do this weekend?","hint":"to do / to make","pos":"verb","grammar_note":"Covers both English 'to do' and 'to make'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0021","rank":21,"target_word":"poder","lemma":"poder","cloze_sentence":"No voy a ___ ir mañana.","full_sentence":"No voy a poder ir mañana.","translation":"I am not going to be able to go tomorrow.","hint":"to be able to / can","pos":"verb","grammar_note":"Stem-changing verb (o -> ue) in present tense.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0022","rank":22,"target_word":"decir","lemma":"decir","cloze_sentence":"¿Me puedes ___ la verdad?","full_sentence":"¿Me puedes decir la verdad?","translation":"Can you tell me the truth?","hint":"to say / to tell","pos":"verb","grammar_note":"Irregular yo form: 'digo'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0023","rank":23,"target_word":"ir","lemma":"ir","cloze_sentence":"Tenemos que ___ al supermercado.","full_sentence":"Tenemos que ir al supermercado.","translation":"We have to go to the supermarket.","hint":"to go","pos":"verb","grammar_note":"'a + el' contracts to 'al'.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0024","rank":24,"target_word":"ver","lemma":"ver","cloze_sentence":"Quiero ___ esa película contigo.","full_sentence":"Quiero ver esa película contigo.","translation":"I want to see/watch that movie with you.","hint":"to see / to watch","pos":"verb","grammar_note":"Used for both seeing and watching screens/movies.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}},
+      {"id":"es_0025","rank":25,"target_word":"saber","lemma":"saber","cloze_sentence":"No sé si él va a ___ la respuesta.","full_sentence":"No sé si él va a saber la respuesta.","translation":"I don't know if he is going to know the answer.","hint":"to know (facts/info)","pos":"verb","grammar_note":"Used for facts/skills; use 'conocer' for people/places.","fsrs":{"due":"2026-11-28T18:17:00Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"reps":0,"lapses":0,"state":0,"last_review":null}}
+    ];
+
+    const { FSRSScheduler, STATE_LABELS, formatInterval } = window.FSRS;
+    const KEY = 'espanol_fsrs_pwa_v1';
+    const S = {
+      cards: [], tab: 'study', mode: 'type', autoSpeak: false, blurPic: false,
+      retention: 0.9, log: { 1: 0, 2: 0, 3: 0, 4: 0 }, history: [], done: 0,
+      curId: null, revealed: false, hintOn: false, transOn: false, fb: null,
+      suggest: null, cram: false, cramQ: [], pinId: null, outcomes: null, pos: 'all'
+    };
+
+    const cloneDefs = () => JSON.parse(JSON.stringify(DEFAULT_CARDS));
+    const stripAcc = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const imgOf = (c) => `./cards/${c.id}.jpg`;
+
+    function load() {
+      try {
+        const p = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (p && Array.isArray(p.cards) && p.cards.length) {
+          S.cards = p.cards; S.retention = p.retention || 0.9; S.mode = p.mode || 'type';
+          S.autoSpeak = !!p.autoSpeak; S.blurPic = !!p.blurPic;
+          S.log = p.log || { 1: 0, 2: 0, 3: 0, 4: 0 };
+          if (p.dark) document.documentElement.classList.add('dark');
+          return;
+        }
+      } catch {}
+      S.cards = cloneDefs();
+    }
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({
+          cards: S.cards, retention: S.retention, mode: S.mode,
+          autoSpeak: S.autoSpeak, blurPic: S.blurPic, log: S.log,
+          dark: document.documentElement.classList.contains('dark')
+        }));
+      } catch {}
+    }
+
+    function speak(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-MX'; u.rate = rate;
+      const v = window.speechSynthesis.getVoices().find(x => /es[-_](MX|419|US|ES)/i.test(x.lang) || x.lang.startsWith('es'));
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }
+
+    function getDue(now = Date.now()) {
+      const pr = (s) => (s === 1 || s === 3 ? 0 : s === 2 ? 1 : 2);
+      return S.cards.filter(c => new Date(c.fsrs.due).getTime() <= now)
+        .sort((a, b) => (pr(a.fsrs.state) - pr(b.fsrs.state)) || (new Date(a.fsrs.due) - new Date(b.fsrs.due)) || (a.rank - b.rank));
+    }
+
+    function pickNext() {
+      S.revealed = false; S.hintOn = false; S.transOn = false; S.fb = null; S.suggest = null;
+      if (S.pinId) {
+        const p = S.cards.find(c => c.id === S.pinId);
+        S.pinId = null;
+        if (p) { S.curId = p.id; return; }
+      }
+      if (S.cram) {
+        if (!S.cramQ.length) S.cramQ = S.cards.map(c => c.id);
+        S.curId = S.cramQ.shift();
+        return;
+      }
+      const due = getDue();
+      S.curId = due.length ? due[0].id : null;
+    }
+
+    const curCard = () => S.cards.find(c => c.id === S.curId) || null;
+
+    function render() {
+      const due = getDue();
+      document.getElementById('nav-badge').textContent = due.length;
+      document.getElementById('nav-badge').classList.toggle('hidden', due.length === 0);
+      document.getElementById('mode-btn').textContent = S.mode === 'type' ? 'Type' : 'Flip';
+      document.getElementById('auto-btn').classList.toggle('on', S.autoSpeak);
+      document.getElementById('undo-btn').disabled = !S.history.length;
+      document.querySelectorAll('.tabbar-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
+      ['study', 'deck', 'stats'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', S.tab !== t));
+      renderStudy(due);
+      if (S.tab === 'deck') renderDeck();
+      if (S.tab === 'stats') renderStats();
+    }
+
+    function renderStudy(due) {
+      const cnt = [0, 0, 0, 0];
+      S.cards.forEach(c => cnt[c.fsrs.state]++);
+      document.getElementById('s-due').textContent = due.length;
+      document.getElementById('s-new').textContent = cnt[0];
+      document.getElementById('s-learn').textContent = cnt[1] + cnt[3];
+      document.getElementById('s-rev').textContent = cnt[2];
+      document.getElementById('s-done').textContent = S.done;
+
+      const cb = document.getElementById('cram-bar');
+      cb.classList.toggle('hidden', !S.cram);
+      if (S.cram) document.getElementById('cram-txt').textContent = `Practice Mode (${S.cards.length - S.cramQ.length}/${S.cards.length})`;
+
+      const c = curCard();
+      document.getElementById('study-card').classList.toggle('hidden', !c);
+      document.getElementById('caught-up').classList.toggle('hidden', !!c);
+      if (!c) {
+        const next = [...S.cards].sort((a, b) => new Date(a.fsrs.due) - new Date(b.fsrs.due))[0];
+        if (next) {
+          const ms = Math.max(0, new Date(next.fsrs.due).getTime() - Date.now());
+          document.getElementById('next-due').textContent = `Next card ("${next.target_word}") is due in ${formatInterval(ms)}.`;
+        }
+        return;
+      }
+
+      const img = document.getElementById('c-img');
+      img.src = imgOf(c);
+      img.classList.toggle('blurred', S.blurPic && !S.revealed);
+      document.getElementById('blur-btn').textContent = S.blurPic ? 'Show' : 'Blur';
+      document.getElementById('c-rank').textContent = `#${c.rank}`;
+      document.getElementById('c-pos').textContent = c.pos;
+      document.getElementById('c-state').textContent = STATE_LABELS[c.fsrs.state];
+
+      const parts = c.cloze_sentence.split('___').map(esc);
+      document.getElementById('c-sentence').innerHTML = S.revealed
+        ? parts.join(`<span class="word-hi">${esc(c.target_word)}</span>`)
+        : parts.join('<span class="blank">___</span>');
+
+      document.getElementById('pre-reveal').classList.toggle('hidden', S.revealed);
+      document.getElementById('post-reveal').classList.toggle('hidden', !S.revealed);
+
+      if (!S.revealed) {
+        document.getElementById('hint-out').classList.toggle('hidden', !S.hintOn);
+        document.getElementById('hint-out').innerHTML = `Hint: <strong style="color:var(--fg)">${esc(c.hint)}</strong>`;
+        document.getElementById('trans-out').classList.toggle('hidden', !S.transOn);
+        document.getElementById('trans-out').textContent = c.translation;
+        document.getElementById('type-wrap').classList.toggle('hidden', S.mode !== 'type');
+        document.getElementById('flip-wrap').classList.toggle('hidden', S.mode !== 'flip');
+        if (S.mode === 'type') {
+          const inp = document.getElementById('answer-in');
+          if (!inp.value) inp.value = '';
+        }
+      } else {
+        const fb = document.getElementById('fb-box');
+        if (S.fb) {
+          fb.classList.remove('hidden');
+          const col = S.fb.kind === 'exact' ? 'var(--success)' : S.fb.kind === 'accent' ? 'var(--warning)' : 'var(--error)';
+          fb.style.color = col; fb.style.borderColor = col;
+          fb.textContent = S.fb.kind === 'exact' ? `✓ Exact match: "${c.target_word}"`
+            : S.fb.kind === 'accent' ? `~ Watch the accent — you typed "${S.fb.in}", answer is "${c.target_word}".`
+            : `✗ You typed "${S.fb.in}" — answer is "${c.target_word}".`;
+        } else fb.classList.add('hidden');
+
+        document.getElementById('a-trans').textContent = c.translation;
+        document.getElementById('a-word').textContent = c.target_word;
+        document.getElementById('a-lemma').textContent = c.lemma;
+        document.getElementById('a-note').textContent = c.grammar_note;
+
+        S.outcomes = new FSRSScheduler(S.retention).repeat(c.fsrs, new Date());
+        for (let r = 1; r <= 4; r++) {
+          document.getElementById(`i-${r}`).textContent = S.cram ? 'Practice' : S.outcomes[r].label;
+          document.querySelector(`.rate-btn[data-r="${r}"]`).classList.toggle('suggested', S.suggest === r);
+        }
+      }
+    }
+
+    function renderDeck() {
+      const posList = ['all', 'verb', 'preposition', 'determiner', 'conjunction', 'adverb', 'pronoun'];
+      document.getElementById('pos-bar').innerHTML = posList
+        .map(p => `<button data-pos="${p}" class="filter-pill ${S.pos === p ? 'active' : ''}">${p}</button>`).join('');
+      const q = document.getElementById('deck-q').value.trim().toLowerCase();
+      const list = S.cards.filter(c => {
+        if (S.pos !== 'all' && c.pos !== S.pos) return false;
+        return !q || `${c.target_word} ${c.lemma} ${c.full_sentence} ${c.translation} ${c.grammar_note}`.toLowerCase().includes(q);
+      });
+      document.getElementById('deck-cnt').textContent = `Showing ${list.length} of ${S.cards.length} cards`;
+      const now = Date.now();
+      document.getElementById('deck-list').innerHTML = list.map(c => {
+        const ms = new Date(c.fsrs.due).getTime() - now;
+        const dueLbl = ms <= 0 ? 'Due now' : `In ${formatInterval(ms)}`;
+        return `<article class="deck-item">
+          <div style="position:relative">
+            <img src="${imgOf(c)}" alt="${esc(c.translation)}" loading="lazy" data-lb="${c.id}" />
+            <span class="pill" style="position:absolute;top:8px;left:8px">#${c.rank}</span>
+            <span class="pill" style="position:absolute;top:8px;right:8px">${STATE_LABELS[c.fsrs.state]}</span>
+          </div>
+          <div class="deck-body">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <strong style="font-size:17px">${esc(c.target_word)}</strong>
+                <span style="font-size:12px;color:var(--muted)">${esc(c.pos)}</span>
+              </div>
+              <div style="font-size:14px;font-weight:600;margin:3px 0 2px">${esc(c.full_sentence)}</div>
+              <div style="font-size:12px;color:var(--muted)">${esc(c.translation)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">${esc(c.grammar_note)}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;color:var(--muted)">${dueLbl}</span>
+              <div class="row">
+                <button class="btn" style="padding:6px 10px;font-size:12px" data-sp="${c.id}">🔊</button>
+                <button class="btn-primary" style="padding:6px 12px;font-size:12px" data-st="${c.id}">Study</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderStats() {
+      document.getElementById('ret-lbl').textContent = `${Math.round(S.retention * 100)}%`;
+      document.getElementById('ret-presets').innerHTML = [0.85, 0.9, 0.92, 0.95].map(v => {
+        const on = Math.abs(S.retention - v) < 0.005;
+        return `<button data-ret="${v}" class="btn" style="${on ? 'background:var(--primary);color:var(--primary-fg);border-color:var(--primary)' : ''}">${Math.round(v*100)}%</button>`;
+      }).join('');
+      const cnt = [0, 0, 0, 0]; let sS = 0, sN = 0, dS = 0, dN = 0;
+      S.cards.forEach(c => {
+        cnt[c.fsrs.state]++;
+        if (c.fsrs.stability > 0) { sS += c.fsrs.stability; sN++; }
+        if (c.fsrs.difficulty > 0) { dS += c.fsrs.difficulty; dN++; }
+      });
+      const cols = ['var(--link)', 'var(--warning)', 'var(--success)', 'var(--error)'];
+      const tot = Math.max(S.cards.length, 1);
+      document.getElementById('dist-bar').innerHTML = cnt.map((n, i) => n ? `<div style="width:${(n/tot)*100}%;background:${cols[i]}"></div>` : '').join('');
+      document.getElementById('dist-leg').innerHTML = cnt.map((n, i) => `<span>${STATE_LABELS[i]}: <strong style="color:var(--fg)">${n}</strong></span>`).join('');
+      const revs = (S.log[1]||0)+(S.log[2]||0)+(S.log[3]||0)+(S.log[4]||0);
+      const pass = (S.log[2]||0)+(S.log[3]||0)+(S.log[4]||0);
+      document.getElementById('m-rev').textContent = revs;
+      document.getElementById('m-pass').textContent = revs ? `${Math.round((pass/revs)*100)}%` : '—';
+      document.getElementById('m-stab').textContent = sN ? `${(sS/sN).toFixed(1)}d` : '0.0d';
+      document.getElementById('m-diff').textContent = dN ? (dS/dN).toFixed(2) : '—';
+      const lbls = ['Again', 'Hard', 'Good', 'Easy'];
+      const rCols = ['var(--error)', 'var(--warning)', 'var(--success)', 'var(--link)'];
+      document.getElementById('m-break').innerHTML = [1, 2, 3, 4].map((r, i) => `<div class="metric-box" style="text-align:center;padding:8px"><div style="font-size:11px;font-weight:700;color:${rCols[i]}">${lbls[i]}</div><div style="font-weight:700">${S.log[r]||0}</div></div>`).join('');
+      document.getElementById('j-box').value = JSON.stringify(S.cards, null, 2);
+    }
+
+    function reveal(typed = null) {
+      const c = curCard(); if (!c || S.revealed) return;
+      if (typed && typed.trim()) {
+        const a = typed.trim().toLowerCase(), b = c.target_word.trim().toLowerCase();
+        if (a === b) { S.fb = { kind: 'exact', in: typed.trim() }; S.suggest = 3; }
+        else if (stripAcc(a) === stripAcc(b)) { S.fb = { kind: 'accent', in: typed.trim() }; S.suggest = 2; }
+        else { S.fb = { kind: 'wrong', in: typed.trim() }; S.suggest = 1; }
+      }
+      S.revealed = true;
+      document.getElementById('answer-in').value = '';
+      render();
+      if (S.autoSpeak) speak(c.full_sentence, 1.0);
+    }
+
+    function rate(r) {
+      const c = curCard(); if (!c || !S.revealed) return;
+      if (!S.cram) {
+        S.history.push({ id: c.id, prev: JSON.parse(JSON.stringify(c.fsrs)), r });
+        c.fsrs = (S.outcomes || new FSRSScheduler(S.retention).repeat(c.fsrs, new Date()))[r].card;
+        S.log[r] = (S.log[r] || 0) + 1;
+        S.done++;
+        save();
+      } else {
+        S.done++;
+        if (r === 1) S.cramQ.push(c.id);
+      }
+      pickNext(); render();
+    }
+
+    function openLB(c) {
+      document.getElementById('lb-img').src = imgOf(c);
+      document.getElementById('lb-cap').textContent = `#${c.rank} · ${S.revealed || S.tab === 'deck' ? c.full_sentence + ' — ' + c.translation : c.cloze_sentence}`;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+
+    // Wire events
+    document.querySelectorAll('.tabbar-btn').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; render(); }));
+    document.getElementById('mode-btn').addEventListener('click', () => { S.mode = S.mode === 'type' ? 'flip' : 'type'; save(); render(); });
+    document.getElementById('auto-btn').addEventListener('click', () => { S.autoSpeak = !S.autoSpeak; save(); render(); });
+    document.getElementById('theme-btn').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); save(); });
+    document.getElementById('undo-btn').addEventListener('click', () => {
+      const last = S.history.pop(); if (!last) return;
+      const c = S.cards.find(x => x.id === last.id);
+      if (c) { c.fsrs = last.prev; S.log[last.r] = Math.max(0, (S.log[last.r]||1)-1); S.done = Math.max(0, S.done-1); S.pinId = c.id; save(); pickNext(); render(); }
+    });
+    document.getElementById('blur-btn').addEventListener('click', () => { S.blurPic = !S.blurPic; save(); render(); });
+    document.getElementById('speak-btn').addEventListener('click', () => { const c = curCard(); if (c) speak(c.full_sentence, 1.0); });
+    document.getElementById('slow-btn').addEventListener('click', () => { const c = curCard(); if (c) speak(c.full_sentence, 0.72); });
+    document.getElementById('c-img').addEventListener('click', () => { const c = curCard(); if (c && (!S.blurPic || S.revealed)) openLB(c); });
+    document.getElementById('hint-btn').addEventListener('click', () => { S.hintOn = !S.hintOn; render(); });
+    document.getElementById('trans-btn').addEventListener('click', () => { S.transOn = !S.transOn; render(); });
+    document.getElementById('check-form').addEventListener('submit', e => { e.preventDefault(); reveal(document.getElementById('answer-in').value); });
+    document.getElementById('skip-type-btn').addEventListener('click', () => reveal(null));
+    document.getElementById('flip-btn').addEventListener('click', () => reveal(null));
+    document.querySelectorAll('.acc-key').forEach(b => b.addEventListener('click', () => {
+      const i = document.getElementById('answer-in');
+      i.value += b.dataset.ch; i.focus();
+    }));
+    document.querySelectorAll('.rate-btn').forEach(b => b.addEventListener('click', () => rate(Number(b.dataset.r))));
+    document.getElementById('ahead-btn').addEventListener('click', () => {
+      const n = [...S.cards].sort((a, b) => new Date(a.fsrs.due) - new Date(b.fsrs.due))[0];
+      if (n) { S.pinId = n.id; pickNext(); render(); }
+    });
+    document.getElementById('cram-btn').addEventListener('click', () => { S.cram = true; S.cramQ = S.cards.map(c => c.id); pickNext(); render(); });
+    document.getElementById('cram-exit').addEventListener('click', () => { S.cram = false; S.cramQ = []; pickNext(); render(); });
+    document.getElementById('deck-q').addEventListener('input', renderDeck);
+    document.getElementById('pos-bar').addEventListener('click', e => {
+      const b = e.target.closest('[data-pos]'); if (b) { S.pos = b.dataset.pos; renderDeck(); }
+    });
+    document.getElementById('deck-list').addEventListener('click', e => {
+      const sp = e.target.closest('[data-sp]'); if (sp) { const c = S.cards.find(x => x.id === sp.dataset.sp); if (c) speak(c.full_sentence); return; }
+      const st = e.target.closest('[data-st]'); if (st) { S.cram = false; S.pinId = st.dataset.st; S.tab = 'study'; pickNext(); render(); return; }
+      const lb = e.target.closest('[data-lb]'); if (lb) { const c = S.cards.find(x => x.id === lb.dataset.lb); if (c) openLB(c); }
+    });
+    document.getElementById('ret-presets').addEventListener('click', e => {
+      const b = e.target.closest('[data-ret]'); if (b) { S.retention = parseFloat(b.dataset.ret); save(); renderStats(); }
+    });
+    function jMsg(t, err = false) {
+      const el = document.getElementById('j-msg');
+      el.textContent = t; el.style.color = err ? 'var(--error)' : 'var(--success)';
+      el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+    document.getElementById('copy-btn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(S.cards, null, 2)); jMsg('Copied backup JSON!'); } catch { jMsg('Copy failed', true); }
+    });
+    document.getElementById('dl-btn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(S.cards, null, 2)], { type: 'application/json' }));
+      a.download = 'spanish_fsrs_cards.json'; a.click(); jMsg('Downloaded JSON!');
+    });
+    document.getElementById('imp-btn').addEventListener('click', () => {
+      try {
+        const p = JSON.parse(document.getElementById('j-box').value);
+        if (!Array.isArray(p) || !p[0]?.fsrs) throw new Error('Invalid card JSON');
+        S.cards = p; save(); pickNext(); render(); jMsg(`Imported ${p.length} cards!`);
+      } catch (e) { jMsg(e.message, true); }
+    });
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      S.cards = cloneDefs(); S.history = []; S.log = {1:0,2:0,3:0,4:0}; S.done = 0; S.cram = false;
+      save(); pickNext(); render(); jMsg('Progress reset.');
+    });
+    document.getElementById('lb-close').addEventListener('click', () => document.getElementById('lightbox').classList.add('hidden'));
+    document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.add('hidden'); });
+
+    load(); pickNext(); render();
+  </script>
+</body>
+</html>

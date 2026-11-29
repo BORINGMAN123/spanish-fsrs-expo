@@ -21,37 +21,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci || npm install
-
-      - name: Export Expo Web static build for GitHub Pages subpath
-        env:
-          EXPO_NO_TELEMETRY: '1'
-          EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}
+      - name: Assemble Mobile PWA for GitHub Pages
         run: |
-          node -e "
-            const fs = require('fs');
-            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-            cfg.expo.experiments = cfg.expo.experiments || {};
-            cfg.expo.experiments.baseUrl = '/' + process.env.GITHUB_REPOSITORY.split('/')[1];
-            fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
-          "
-          npx expo export -p web
-          node -e "
-            const fs = require('fs');
-            const p = 'dist/index.html';
-            let h = fs.readFileSync(p, 'utf8');
-            const pwa = '<meta name=\"theme-color\" content=\"#C2410C\"/><meta name=\"apple-mobile-web-app-capable\" content=\"yes\"/><meta name=\"apple-mobile-web-app-title\" content=\"Español\"/><link rel=\"manifest\" href=\"./manifest.json\"/><link rel=\"apple-touch-icon\" href=\"./apple-touch-icon.png\"/>';
-            h = h.replace('</head>', pwa + '</head>');
-            fs.writeFileSync(p, h, 'utf8');
-          "
-          cp dist/index.html dist/404.html
+          mkdir -p dist/cards
+          cp web/index.html dist/index.html
+          cp web/index.html dist/404.html
+          cp web/fsrs.js dist/fsrs.js
+          cp public/manifest.json dist/manifest.json
+          cp public/apple-touch-icon.png dist/apple-touch-icon.png
+          cp public/icon-512.png dist/icon-512.png
+          cp assets/cards/es_*.jpg dist/cards/
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
