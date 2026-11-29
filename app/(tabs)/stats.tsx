@@ -115,7 +115,7 @@ export default function StatsScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.heading, { color: colors.foreground }]}>FSRS Stats & Data</Text>
+        <Text style={[styles.heading, { color: colors.foreground }]}>Your Progress</Text>
 
         {/* Desired Retention */}
         <View style={[styles.panel, { backgroundColor: colors.card, borderColor: colors.border }]}>

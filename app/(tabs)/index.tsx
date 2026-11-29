@@ -155,9 +155,9 @@ export default function StudyScreen() {
                 <Text style={[styles.logoText, { color: colors.primaryForeground }]}>ES</Text>
               </View>
               <View>
-                <Text style={[styles.title, { color: colors.foreground }]}>Español FSRS</Text>
+                <Text style={[styles.title, { color: colors.foreground }]}>Español</Text>
                 <Text style={[styles.subtitle, { color: colors.muted }]}>
-                  Top 25 Illustrated Cloze
+                  Fill the blank · Tap audio to listen
                 </Text>
               </View>
             </View>
@@ -498,7 +498,7 @@ export default function StudyScreen() {
                     </View>
 
                     <Text style={[styles.ratePrompt, { color: colors.muted }]}>
-                      Rate recall (FSRS-4.5)
+                      How well did you know this word?
                     </Text>
                     <View style={styles.ratingGrid}>
                       {[

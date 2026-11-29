@@ -43,6 +43,14 @@ jobs:
             fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
           "
           npx expo export -p web
+          node -e "
+            const fs = require('fs');
+            const p = 'dist/index.html';
+            let h = fs.readFileSync(p, 'utf8');
+            const pwa = '<meta name=\"theme-color\" content=\"#C2410C\"/><meta name=\"apple-mobile-web-app-capable\" content=\"yes\"/><meta name=\"apple-mobile-web-app-title\" content=\"Español\"/><link rel=\"manifest\" href=\"./manifest.json\"/><link rel=\"apple-touch-icon\" href=\"./apple-touch-icon.png\"/>';
+            h = h.replace('</head>', pwa + '</head>');
+            fs.writeFileSync(p, h, 'utf8');
+          "
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
 

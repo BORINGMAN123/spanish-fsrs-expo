@@ -47,7 +47,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="stats"
         options={{
-          title: 'FSRS & JSON',
+          title: 'Progress',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="stats-chart-outline" size={size} color={typeof color === 'string' ? color : colors.muted} />
           ),
